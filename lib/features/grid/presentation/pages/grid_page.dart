@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../onboarding/data/user_providers.dart';
 
@@ -10,25 +11,27 @@ class GridPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final userAsync = ref.watch(userNotifierProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mensure o Tempo'),
+        title: Text(l10n.gridTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             onPressed: () {
               // TODO: Implementar tela de configurações
             },
+            tooltip: l10n.gridSettings,
           ),
         ],
       ),
       body: userAsync.when(
         data: (user) {
           if (user == null) {
-            return const Center(
-              child: Text('Nenhum usuário encontrado'),
+            return Center(
+              child: Text(l10n.errorLoadingData),
             );
           }
 
@@ -37,30 +40,30 @@ class GridPage extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Olá, ${user.name}!',
+                  '${l10n.gridHello}, ${user.name}!',
                   style: Theme.of(context).textTheme.displayMedium,
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Idade: ${user.currentAge} anos',
+                  '${l10n.gridAge}: ${l10n.ageYears(user.currentAge)}',
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Expectativa de vida: ${user.lifeExpectancy} anos',
+                  '${l10n.gridLifeExpectancy}: ${l10n.lifeExpectancyYears(user.lifeExpectancy)}',
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Vida vivida: ${(user.lifePercentage * 100).toStringAsFixed(1)}%',
+                  '${l10n.gridLifeLived}: ${l10n.percentageValue((user.lifePercentage * 100).toStringAsFixed(1))}',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: AppTheme.primaryColor,
                       ),
                 ),
                 const SizedBox(height: 40),
-                const Text(
-                  '🚧 Grid em desenvolvimento 🚧',
-                  style: TextStyle(fontSize: 18),
+                Text(
+                  l10n.gridUnderDevelopment,
+                  style: const TextStyle(fontSize: 18),
                 ),
               ],
             ),
@@ -70,7 +73,7 @@ class GridPage extends ConsumerWidget {
           child: CircularProgressIndicator(),
         ),
         error: (error, stack) => Center(
-          child: Text('Erro: $error'),
+          child: Text('${l10n.errorLoadingData}: $error'),
         ),
       ),
     );

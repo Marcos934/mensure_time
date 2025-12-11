@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/enum_extensions.dart';
 import '../../data/user_model.dart';
 import '../../data/user_providers.dart';
 import '../../../grid/presentation/pages/grid_page.dart';
@@ -64,14 +66,16 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
   }
 
   Future<void> _submitForm() async {
+    final l10n = AppLocalizations.of(context);
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
     if (_selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Por favor, selecione sua data de nascimento'),
+        SnackBar(
+          content: Text(l10n.validationBirthDateRequired),
           backgroundColor: Colors.red,
         ),
       );
@@ -107,7 +111,7 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao salvar dados: $e'),
+            content: Text('${l10n.errorSavingData}: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -123,6 +127,8 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Form(
       key: _formKey,
       child: SingleChildScrollView(
@@ -132,18 +138,18 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
             // Campo Nome
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Nome',
-                hintText: 'Como você se chama?',
-                prefixIcon: Icon(Icons.person_outline),
+              decoration: InputDecoration(
+                labelText: l10n.nameLabel,
+                hintText: l10n.nameHint,
+                prefixIcon: const Icon(Icons.person_outline),
               ),
               textCapitalization: TextCapitalization.words,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Por favor, digite seu nome';
+                  return l10n.validationNameRequired;
                 }
                 if (value.trim().length < 2) {
-                  return 'Nome muito curto';
+                  return l10n.validationNameTooShort;
                 }
                 return null;
               },
@@ -153,16 +159,16 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
             // Campo Data de Nascimento
             TextFormField(
               controller: _dateController,
-              decoration: const InputDecoration(
-                labelText: 'Data de Nascimento',
-                hintText: 'DD/MM/AAAA',
-                prefixIcon: Icon(Icons.calendar_today_outlined),
+              decoration: InputDecoration(
+                labelText: l10n.birthDateLabel,
+                hintText: l10n.birthDateHint,
+                prefixIcon: const Icon(Icons.calendar_today_outlined),
               ),
               readOnly: true,
               onTap: () => _selectDate(context),
               validator: (value) {
                 if (_selectedDate == null) {
-                  return 'Por favor, selecione sua data de nascimento';
+                  return l10n.validationBirthDateRequired;
                 }
                 return null;
               },
@@ -170,11 +176,11 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
             const SizedBox(height: 24),
 
             // Campo Sexo
-            _buildGenderSelector(),
+            _buildGenderSelector(context, l10n),
             const SizedBox(height: 24),
 
             // Campo Naturalidade
-            _buildCountrySelector(),
+            _buildCountrySelector(context, l10n),
             const SizedBox(height: 40),
 
             // Botão Continuar
@@ -189,7 +195,7 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                       ),
                     )
-                  : const Text('Começar'),
+                  : Text(l10n.buttonStart),
             ),
           ],
         ),
@@ -197,13 +203,13 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
     );
   }
 
-  Widget _buildGenderSelector() {
+  Widget _buildGenderSelector(BuildContext context, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Sexo',
-          style: TextStyle(
+          l10n.genderLabel,
+          style: const TextStyle(
             color: AppTheme.textSecondaryColor,
             fontSize: 16,
           ),
@@ -239,7 +245,7 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
                     ),
                     child: Center(
                       child: Text(
-                        gender.displayName,
+                        gender.getDisplayName(context),
                         style: TextStyle(
                           color: isSelected
                               ? AppTheme.primaryColor
@@ -259,13 +265,13 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
     );
   }
 
-  Widget _buildCountrySelector() {
+  Widget _buildCountrySelector(BuildContext context, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Naturalidade',
-          style: TextStyle(
+          l10n.countryLabel,
+          style: const TextStyle(
             color: AppTheme.textSecondaryColor,
             fontSize: 16,
           ),
@@ -287,7 +293,7 @@ class _OnboardingFormState extends ConsumerState<OnboardingForm> {
             items: Country.values.map((country) {
               return DropdownMenuItem<Country>(
                 value: country,
-                child: Text(country.displayName),
+                child: Text(country.getDisplayName(context)),
               );
             }).toList(),
             onChanged: (Country? newValue) {

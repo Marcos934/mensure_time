@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../widgets/onboarding_form.dart';
 
@@ -10,6 +11,8 @@ class OnboardingPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -29,7 +32,7 @@ class OnboardingPage extends ConsumerWidget {
               children: [
                 const SizedBox(height: 40),
                 // Header
-                _buildHeader(),
+                _buildHeader(context, l10n),
                 const SizedBox(height: 60),
                 // Formulário
                 const Expanded(
@@ -43,11 +46,11 @@ class OnboardingPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Column(
       children: [
-        // Ícone ou Logo (pode adicionar depois)
-        Icon(
+        // Ícone ou Logo
+        const Icon(
           Icons.water_drop_outlined,
           size: 80,
           color: AppTheme.primaryColor,
@@ -55,8 +58,8 @@ class OnboardingPage extends ConsumerWidget {
         const SizedBox(height: 24),
         // Título
         Text(
-          'Mensure o Tempo',
-          style: TextStyle(
+          l10n.appTitle,
+          style: const TextStyle(
             fontSize: 32,
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimaryColor,
@@ -65,9 +68,9 @@ class OnboardingPage extends ConsumerWidget {
         const SizedBox(height: 12),
         // Subtítulo
         Text(
-          'Visualize a passagem da sua vida\nem tempo real',
+          l10n.appSubtitle,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 16,
             color: AppTheme.textSecondaryColor,
             height: 1.5,

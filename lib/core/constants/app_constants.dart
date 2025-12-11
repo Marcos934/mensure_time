@@ -41,15 +41,6 @@ enum Gender {
   male,
   female;
 
-  String get displayName {
-    switch (this) {
-      case Gender.male:
-        return 'Masculino';
-      case Gender.female:
-        return 'Feminino';
-    }
-  }
-
   int get lifeExpectancy {
     switch (this) {
       case Gender.male:
@@ -63,11 +54,4 @@ enum Gender {
 /// Enum para País/Naturalidade
 enum Country {
   brazil;
-
-  String get displayName {
-    switch (this) {
-      case Country.brazil:
-        return 'Brasil';
-    }
-  }
 }

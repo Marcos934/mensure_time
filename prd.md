@@ -66,6 +66,15 @@ As células não devem ser barras de progresso padrão. Elas devem simular recip
 * O tamanho dos quadrados deve ser calculado dinamicamente com base na largura (`MediaQuery`) do dispositivo.
 * A interface deve funcionar em Orientação Retrato (Portrait).
 
+### NFR-03: Internacionalização (i18n)
+* O aplicativo deve ser desenvolvido com suporte total a múltiplos idiomas desde a versão inicial.
+* **Idioma Padrão:** Português Brasileiro (PT-BR).
+* **Idiomas Suportados na v1.0.0:** PT-BR e EN (Inglês).
+* **Formato de Data Padrão:** DD/MM/AAAA (padrão brasileiro).
+* Todas as strings da interface devem estar externalizadas em arquivos de tradução.
+* O sistema deve permitir futura expansão para outros idiomas sem modificação de código.
+* *Nota:* Futuramente, o usuário poderá escolher o formato de data preferido nas configurações.
+
 ---
 
 ## 4. Especificações Técnicas e Arquitetura
@@ -81,8 +90,9 @@ const int LIFE_EXPECTANCY_BR_AVERAGE = 76; // Média geral (Brasil)
 ### 4.2 Stack Tecnológico
 
   * **Linguagem:** Dart (Flutter).
-  * **Gerenciamento de Estado:** Recomendado `Riverpod` ou `Bloc` (Para gerenciar o nível de zoom e o stream de tempo).
+  * **Gerenciamento de Estado:** `Riverpod` (Para gerenciar o nível de zoom e o stream de tempo).
   * **Armazenamento Local:** `shared_preferences` (Dados simples).
+  * **Internacionalização:** `intl` + Flutter Localizations (Suporte a PT-BR e EN).
 
 ### 4.3 Detalhamento do Algoritmo de Onda (Wave Shader)
 
