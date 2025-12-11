@@ -1,0 +1,35 @@
+name: mensure_o_tempo
+description: Uma aplicação de visualização temporal usando metáfora de fluidos
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Gerenciamento de Estado
+  flutter_riverpod: ^2.4.9
+
+  # Armazenamento Local
+  shared_preferences: ^2.2.2
+
+  # Utilitários
+  intl: ^0.18.1
+
+  # UI
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+
+  # assets:
+  #   - assets/images/
+  #   - assets/fonts/
