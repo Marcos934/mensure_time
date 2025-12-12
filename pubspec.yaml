@@ -19,9 +19,12 @@ dependencies:
 
   # Armazenamento Local
   shared_preferences: ^2.2.2
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
 
   # Utilitários
-  intl: ^0.18.1
+  intl: ^0.20.2
+  uuid: ^4.2.1
 
   # UI
   cupertino_icons: ^1.0.6

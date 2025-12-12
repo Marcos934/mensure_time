@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../onboarding/data/user_providers.dart';
+import '../widgets/liquid_grid_widget.dart';
+import '../widgets/zoom_controls_widget.dart';
 
 /// Página principal do Grid Líquido
 class GridPage extends ConsumerWidget {
@@ -17,6 +19,7 @@ class GridPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.gridTitle),
+        centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
@@ -35,38 +38,23 @@ class GridPage extends ConsumerWidget {
             );
           }
 
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  '${l10n.gridHello}, ${user.name}!',
-                  style: Theme.of(context).textTheme.displayMedium,
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  '${l10n.gridAge}: ${l10n.ageYears(user.currentAge)}',
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  '${l10n.gridLifeExpectancy}: ${l10n.lifeExpectancyYears(user.lifeExpectancy)}',
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  '${l10n.gridLifeLived}: ${l10n.percentageValue((user.lifePercentage * 100).toStringAsFixed(1))}',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: AppTheme.primaryColor,
-                      ),
-                ),
-                const SizedBox(height: 40),
-                Text(
-                  l10n.gridUnderDevelopment,
-                  style: const TextStyle(fontSize: 18),
-                ),
-              ],
-            ),
+          return Column(
+            children: [
+              // Header com informações do usuário
+              _buildUserHeader(context, l10n, user),
+
+              const SizedBox(height: 16),
+
+              // Controles de zoom
+              const ZoomControlsWidget(),
+
+              const SizedBox(height: 16),
+
+              // Grid líquido
+              const Expanded(
+                child: LiquidGridWidget(),
+              ),
+            ],
           );
         },
         loading: () => const Center(
@@ -78,4 +66,95 @@ class GridPage extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _buildUserHeader(
+    BuildContext context,
+    AppLocalizations l10n,
+    user,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppTheme.backgroundColor,
+            AppTheme.gridEmptyColor.withOpacity(0.3),
+          ],
+        ),
+      ),
+      child: Column(
+        children: [
+          Text(
+            '${l10n.gridHello}, ${user.name}!',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildStatChip(
+                context,
+                l10n.gridAge,
+                l10n.ageYears(user.currentAge),
+              ),
+              const SizedBox(width: 12),
+              _buildStatChip(
+                context,
+                l10n.gridLifeLived,
+                l10n.percentageValue(
+                    (user.lifePercentage * 100).toStringAsFixed(1)),
+                isHighlight: true,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatChip(
+    BuildContext context,
+    String label,
+    String value, {
+    bool isHighlight = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: isHighlight
+            ? AppTheme.primaryColor.withOpacity(0.2)
+            : AppTheme.gridEmptyColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isHighlight ? AppTheme.primaryColor : AppTheme.gridBorderColor,
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$label: ',
+            style: TextStyle(
+              fontSize: 12,
+              color: AppTheme.textSecondaryColor,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: isHighlight
+                  ? AppTheme.primaryColor
+                  : AppTheme.textPrimaryColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
+

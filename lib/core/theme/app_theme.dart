@@ -9,7 +9,8 @@ class AppTheme {
   static const Color accentColor = Color(0xFFFFD700); // Dourado
 
   // Cores do Grid
-  static const Color liquidColor = primaryColor;
+  static const Color liquidColor = primaryColor; // Ciano Neon - célula atual
+  static const Color liquidPastColor = Color(0xFF61062A); // células passadas
   static const Color gridEmptyColor = Color(0xFF2A2E45); // Cinza Escuro
   static const Color gridBorderColor = Color(0xFF3A3E55);
 

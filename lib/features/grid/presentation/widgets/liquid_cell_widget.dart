@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/feature_flags.dart';
+import '../../data/grid_providers.dart';
+import '../../data/zoom_level_model.dart';
+import '../painters/liquid_cell_painter.dart';
+
+/// Widget de uma célula líquida
+class LiquidCellWidget extends ConsumerStatefulWidget {
+  final double fillPercentage;
+  final CellState cellState;
+  final double cellSize;
+
+  const LiquidCellWidget({
+    super.key,
+    required this.fillPercentage,
+    required this.cellState,
+    required this.cellSize,
+  });
+
+  @override
+  ConsumerState<LiquidCellWidget> createState() => _LiquidCellWidgetState();
+}
+
+class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
+    with TickerProviderStateMixin {
+  late AnimationController _waveController;
+  late Animation<double> _waveAnimation;
+
+  late AnimationController _fillController;
+  late Animation<double> _fillAnimation;
+
+  double _currentFillPercentage = 0.0;
+
+  /// Retorna a duração da animação baseada no nível de zoom
+  int _getAnimationDuration() {
+    final zoomLevel = ref.read(zoomLevelProvider);
+
+    // Para segundos, SEM animação (já é animado pelo provider)
+    if (zoomLevel.timeUnit == TimeUnit.seconds) {
+      return 0; // Sem animação - valor direto do provider
+    }
+    // Para minutos, um pouco mais lento
+    else if (zoomLevel.timeUnit == TimeUnit.minutes) {
+      return 400;
+    }
+    // Para outros níveis, usa a duração padrão
+    return FeatureFlags.fillAnimationDuration;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Controller para animar a onda continuamente (mais lento = mais suave)
+    _waveController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000), // 3 segundos para ciclo completo
+    );
+
+    _waveAnimation = Tween<double>(
+      begin: 0.0,
+      end: 2 * 3.14159, // 2π (ciclo completo)
+    ).animate(CurvedAnimation(
+      parent: _waveController,
+      curve: Curves.linear,
+    ));
+
+    // Controller para animar o preenchimento suavemente
+    _fillController = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: _getAnimationDuration()),
+    );
+
+    _fillAnimation = Tween<double>(
+      begin: _currentFillPercentage,
+      end: widget.fillPercentage,
+    ).animate(CurvedAnimation(
+      parent: _fillController,
+      curve: Curves.easeInOut,
+    ))..addListener(() {
+        setState(() {
+          _currentFillPercentage = _fillAnimation.value;
+        });
+      });
+
+    // Iniciar animação de preenchimento
+    _fillController.forward();
+
+    // Apenas animar onda se for presente
+    if (widget.cellState == CellState.present) {
+      _waveController.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(LiquidCellWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Controlar animação de onda baseado no estado
+    if (widget.cellState == CellState.present && !_waveController.isAnimating) {
+      _waveController.repeat();
+    } else if (widget.cellState != CellState.present &&
+        _waveController.isAnimating) {
+      _waveController.stop();
+    }
+
+    // Animar mudanças no fillPercentage
+    if (widget.fillPercentage != oldWidget.fillPercentage) {
+      final animDuration = _getAnimationDuration();
+
+      // Se duração é 0 (nível segundos), atualiza direto sem animação
+      if (animDuration == 0) {
+        setState(() {
+          _currentFillPercentage = widget.fillPercentage;
+        });
+      } else {
+        // Atualizar duração do controller se necessário
+        _fillController.duration = Duration(milliseconds: animDuration);
+
+        _fillAnimation = Tween<double>(
+          begin: _currentFillPercentage,
+          end: widget.fillPercentage,
+        ).animate(CurvedAnimation(
+          parent: _fillController,
+          curve: Curves.easeInOut,
+        ))..addListener(() {
+            setState(() {
+              _currentFillPercentage = _fillAnimation.value;
+            });
+          });
+
+        _fillController
+          ..reset()
+          ..forward();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _waveController.dispose();
+    _fillController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: widget.cellSize,
+      height: widget.cellSize,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_waveAnimation, _fillAnimation]),
+        builder: (context, child) {
+          return CustomPaint(
+            painter: LiquidCellPainter(
+              fillPercentage: _currentFillPercentage,
+              wavePhase: _waveAnimation.value,
+              isPast: widget.cellState == CellState.past,
+              isPresent: widget.cellState == CellState.present,
+              isFuture: widget.cellState == CellState.future,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

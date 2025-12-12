@@ -47,7 +47,8 @@ A interface principal deve ser um "Canvas Infinito" controlado por gestos de pin
 
 ### FR-03: Física do Líquido (Visualização)
 As células não devem ser barras de progresso padrão. Elas devem simular recipientes contendo líquido.
-* **Direção do Preenchimento:** Da **Direita para a Esquerda** (RTL).
+* **Direção do Preenchimento:** Da **Esquerda para a Direita** (LTR).
+* **Animação de Preenchimento:** Transição suave (800-1000ms) ao mudar o percentual de preenchimento.
 * **Borda do Líquido:** Deve apresentar uma animação de "Onda" (Wave Effect) contínua, simulando a superfície de um fluido instável.
 * **Estados da Célula:**
     1.  **Passado:** 100% preenchido (Cor Sólida).
