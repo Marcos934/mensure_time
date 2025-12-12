@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/constants/feature_flags.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/settings/color_settings_page.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../onboarding/data/user_providers.dart';
 import '../widgets/liquid_grid_widget.dart';
@@ -21,10 +23,23 @@ class GridPage extends ConsumerWidget {
         title: Text(l10n.gridTitle),
         centerTitle: true,
         actions: [
+          // Botão de configurações de cores (apenas em Debug Mode)
+          if (FeatureFlags.debugMode)
+            IconButton(
+              icon: const Icon(Icons.palette_outlined),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const ColorSettingsPage(),
+                  ),
+                );
+              },
+              tooltip: '🎨 Configuração de Cores (Debug)',
+            ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             onPressed: () {
-              // TODO: Implementar tela de configurações
+              // TODO: Implementar tela de configurações gerais
             },
             tooltip: l10n.gridSettings,
           ),

@@ -10,6 +10,7 @@ class LiquidCellPainter extends CustomPainter {
   final bool isPast;
   final bool isPresent;
   final bool isFuture;
+  final Color liquidColor; // Cor atual (já com animação aplicada)
 
   LiquidCellPainter({
     required this.fillPercentage,
@@ -17,6 +18,7 @@ class LiquidCellPainter extends CustomPainter {
     required this.isPast,
     required this.isPresent,
     required this.isFuture,
+    required this.liquidColor,
   });
 
   @override
@@ -45,9 +47,9 @@ class LiquidCellPainter extends CustomPainter {
   }
 
   void _drawLiquid(Canvas canvas, Rect rect) {
-    // Usar cor diferente para passado vs presente
+    // Usar cor já calculada (com animação aplicada)
     final liquidPaint = Paint()
-      ..color = isPast ? AppTheme.liquidPastColor : AppTheme.liquidColor
+      ..color = liquidColor
       ..style = PaintingStyle.fill;
 
     // Clipar para não ultrapassar os limites arredondados
@@ -117,6 +119,7 @@ class LiquidCellPainter extends CustomPainter {
         oldDelegate.wavePhase != wavePhase ||
         oldDelegate.isPast != isPast ||
         oldDelegate.isPresent != isPresent ||
-        oldDelegate.isFuture != isFuture;
+        oldDelegate.isFuture != isFuture ||
+        oldDelegate.liquidColor != liquidColor;
   }
 }

@@ -8,9 +8,13 @@ class AppTheme {
   static const Color secondaryColor = Color(0xFF00A3FF); // Azul Elétrico
   static const Color accentColor = Color(0xFFFFD700); // Dourado
 
-  // Cores do Grid
+  // Cores do Grid - Baseadas em Psicologia das Cores
+  // Presente: Ciano = Clareza, consciência presente, fluxo, energia vital
   static const Color liquidColor = primaryColor; // Ciano Neon - célula atual
-  static const Color liquidPastColor = Color(0xFF61062A); // células passadas
+
+  // Passado: Violeta Profundo = Sabedoria, memórias, reflexão, espiritualidade
+  static const Color liquidPastColor = Color(0xFF7E57C2); // Deep Purple 400 - células passadas
+
   static const Color gridEmptyColor = Color(0xFF2A2E45); // Cinza Escuro
   static const Color gridBorderColor = Color(0xFF3A3E55);
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/feature_flags.dart';
+import '../../../../core/settings/color_settings_provider.dart';
 import '../../data/grid_providers.dart';
 import '../../data/zoom_level_model.dart';
 import '../painters/liquid_cell_painter.dart';
@@ -31,9 +32,14 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
   late AnimationController _fillController;
   late Animation<double> _fillAnimation;
 
-  double _currentFillPercentage = 0.0;
+  late AnimationController _colorController;
+  late Animation<Color?> _colorAnimation;
 
-  /// Retorna a duração da animação baseada no nível de zoom
+  double _currentFillPercentage = 0.0;
+  Color? _currentColor;
+  CellState _previousState = CellState.future;
+
+  /// Retorna a duração da animação de preenchimento baseada no nível de zoom
   int _getAnimationDuration() {
     final zoomLevel = ref.read(zoomLevelProvider);
 
@@ -49,9 +55,32 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
     return FeatureFlags.fillAnimationDuration;
   }
 
+  /// Retorna a duração da transição de cor baseada no nível de zoom
+  int _getColorTransitionDuration() {
+    final zoomLevel = ref.read(zoomLevelProvider);
+
+    switch (zoomLevel.timeUnit) {
+      case TimeUnit.seconds:
+        return 333; // 333ms para segundos
+      case TimeUnit.minutes:
+        return 1000; // 1000ms para minutos (3x)
+      case TimeUnit.hours:
+        return 2000; // 2000ms para horas (6x)
+      case TimeUnit.days:
+        return 2500; // 2500ms para dias
+      case TimeUnit.months:
+        return 3000; // 3000ms para meses
+      case TimeUnit.years:
+        return 3333; // 3333ms para anos
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+
+    // Inicializar estado anterior
+    _previousState = widget.cellState;
 
     // Controller para animar a onda continuamente (mais lento = mais suave)
     _waveController = AnimationController(
@@ -85,6 +114,30 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
         });
       });
 
+    // Controller para animar a transição de cor
+    _colorController = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: _getColorTransitionDuration()),
+    );
+
+    // Inicializar cor baseada no estado inicial
+    final colorSettings = ref.read(colorSettingsProvider);
+    _currentColor = widget.cellState == CellState.past
+        ? colorSettings.liquidPastColor
+        : colorSettings.liquidPresentColor;
+
+    _colorAnimation = ColorTween(
+      begin: _currentColor,
+      end: _currentColor,
+    ).animate(CurvedAnimation(
+      parent: _colorController,
+      curve: Curves.easeInOut,
+    ))..addListener(() {
+        setState(() {
+          _currentColor = _colorAnimation.value;
+        });
+      });
+
     // Iniciar animação de preenchimento
     _fillController.forward();
 
@@ -97,6 +150,36 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
   @override
   void didUpdateWidget(LiquidCellWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    final colorSettings = ref.read(colorSettingsProvider);
+
+    // Detectar mudança de estado (presente → passado)
+    if (widget.cellState != _previousState) {
+      // Animar transição de cor
+      final Color targetColor = widget.cellState == CellState.past
+          ? colorSettings.liquidPastColor
+          : colorSettings.liquidPresentColor;
+
+      _colorController.duration = Duration(milliseconds: _getColorTransitionDuration());
+
+      _colorAnimation = ColorTween(
+        begin: _currentColor,
+        end: targetColor,
+      ).animate(CurvedAnimation(
+        parent: _colorController,
+        curve: Curves.easeInOut,
+      ))..addListener(() {
+          setState(() {
+            _currentColor = _colorAnimation.value;
+          });
+        });
+
+      _colorController
+        ..reset()
+        ..forward();
+
+      _previousState = widget.cellState;
+    }
 
     // Controlar animação de onda baseado no estado
     if (widget.cellState == CellState.present && !_waveController.isAnimating) {
@@ -142,16 +225,35 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
   void dispose() {
     _waveController.dispose();
     _fillController.dispose();
+    _colorController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorSettings = ref.watch(colorSettingsProvider);
+
+    // Determinar cor correta baseada no estado
+    final Color effectiveColor;
+    if (_currentColor != null) {
+      // Usar cor animada se disponível (durante transição)
+      effectiveColor = _currentColor!;
+    } else if (widget.cellState == CellState.past) {
+      // Células do passado: cor roxa
+      effectiveColor = colorSettings.liquidPastColor;
+    } else if (widget.cellState == CellState.present) {
+      // Célula atual: cor ciano
+      effectiveColor = colorSettings.liquidPresentColor;
+    } else {
+      // Células futuras: cor não importa (não serão desenhadas)
+      effectiveColor = colorSettings.liquidPresentColor;
+    }
+
     return SizedBox(
       width: widget.cellSize,
       height: widget.cellSize,
       child: AnimatedBuilder(
-        animation: Listenable.merge([_waveAnimation, _fillAnimation]),
+        animation: Listenable.merge([_waveAnimation, _fillAnimation, _colorAnimation]),
         builder: (context, child) {
           return CustomPaint(
             painter: LiquidCellPainter(
@@ -160,6 +262,7 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
               isPast: widget.cellState == CellState.past,
               isPresent: widget.cellState == CellState.present,
               isFuture: widget.cellState == CellState.future,
+              liquidColor: effectiveColor,
             ),
           );
         },
