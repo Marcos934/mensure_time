@@ -7,6 +7,7 @@ import '../../../../core/settings/color_settings_page.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../onboarding/data/user_providers.dart';
 import '../../data/grid_providers.dart';
+import '../widgets/current_time_widget.dart';
 import '../widgets/liquid_grid_widget.dart';
 import '../widgets/zoom_controls_widget.dart';
 
@@ -63,7 +64,7 @@ class GridPage extends ConsumerWidget {
           return Column(
             children: [
               // Header com informações do usuário
-              _buildUserHeader(context, l10n, user, realTimePercentage, zoomLevel),
+              _buildModernUserHeader(context, l10n, user, realTimePercentage, zoomLevel),
 
               const SizedBox(height: 16),
 
@@ -89,98 +90,108 @@ class GridPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildUserHeader(
+  Widget _buildModernUserHeader(
     BuildContext context,
     AppLocalizations l10n,
     user,
     double realTimePercentage,
     zoomLevel,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppTheme.backgroundColor,
-            AppTheme.gridEmptyColor.withOpacity(0.3),
-          ],
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            '${l10n.gridHello}, ${user.name}!',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildStatChip(
-                context,
-                l10n.gridAge,
-                l10n.ageYears(user.currentAge),
+    return Card(
+      elevation: 4,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                '${l10n.gridHello}, ${user.name}!',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textPrimaryColor,
+                    ),
               ),
-              const SizedBox(width: 12),
-              _buildStatChip(
-                context,
-                l10n.gridLifeLived,
-                l10n.percentageValue(
-                    (realTimePercentage * 100).toStringAsFixed(
+              subtitle: const CurrentTimeWidget(),
+              trailing: const CircleAvatar(
+                backgroundColor: AppTheme.primaryColor,
+                child: Icon(Icons.person, color: Colors.white),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildModernStatCard(
+                    context,
+                    icon: Icons.cake_outlined,
+                    label: l10n.gridAge,
+                    value: user.getPreciseAge(timeUnit: zoomLevel.timeUnit),
+                    color: AppTheme.secondaryColor,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _buildModernStatCard(
+                    context,
+                    icon: Icons.hourglass_bottom_outlined,
+                    label: l10n.gridLifeLived,
+                    value: l10n.percentageValue(
+                        (realTimePercentage * 100).toStringAsFixed(
                       zoomLevel.timeUnit.lifePercentageDecimalPlaces,
                     )),
-                isHighlight: true,
-              ),
-            ],
-          ),
-        ],
+                    color: AppTheme.primaryColor,
+                    isHighlight: true,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildStatChip(
-    BuildContext context,
-    String label,
-    String value, {
+  Widget _buildModernStatCard(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
     bool isHighlight = false,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isHighlight
-            ? AppTheme.primaryColor.withOpacity(0.2)
-            : AppTheme.gridEmptyColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isHighlight ? AppTheme.primaryColor : AppTheme.gridBorderColor,
-          width: 1.5,
-        ),
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
         children: [
-          Text(
-            '$label: ',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppTheme.textSecondaryColor,
-            ),
-          ),
+          Icon(icon, color: color, size: 28),
+          const SizedBox(height: 8),
           Text(
             value,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: isHighlight
-                  ? AppTheme.primaryColor
-                  : AppTheme.textPrimaryColor,
+              color: color,
             ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: AppTheme.textSecondaryColor,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
           ),
         ],
       ),
     );
   }
 }
-

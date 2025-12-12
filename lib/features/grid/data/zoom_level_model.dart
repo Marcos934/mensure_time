@@ -86,13 +86,26 @@ enum TimeUnit {
       case TimeUnit.days:
         return now.day.toDouble() + (now.hour / 24.0);
       case TimeUnit.months:
-        final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
-        final daysInYear = DateTime(now.year, 12, 31).difference(DateTime(now.year, 1, 1)).inDays + 1;
-        return now.month.toDouble() + (dayOfYear % 30) / 30.0;
+        final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+        return (now.month - 1).toDouble() + ((now.day - 1) / daysInMonth);
       case TimeUnit.years:
-        final age = now.year - birthDate.year;
-        final daysSinceBirthday = now.difference(DateTime(now.year, birthDate.month, birthDate.day)).inDays;
-        final fraction = daysSinceBirthday / 365.0;
+        int age = now.year - birthDate.year;
+        if (now.month < birthDate.month ||
+            (now.month == birthDate.month && now.day < birthDate.day)) {
+          age--;
+        }
+
+        DateTime lastBirthday = DateTime(now.year, birthDate.month, birthDate.day);
+        if (lastBirthday.isAfter(now)) {
+          lastBirthday = DateTime(now.year - 1, birthDate.month, birthDate.day);
+        }
+
+        final daysSinceLastBirthday = now.difference(lastBirthday).inDays;
+        final nextBirthday = DateTime(lastBirthday.year + 1, lastBirthday.month, lastBirthday.day);
+        final daysInCurrentYearOfLife = nextBirthday.difference(lastBirthday).inDays;
+
+        final fraction = daysSinceLastBirthday / daysInCurrentYearOfLife;
+
         return age.toDouble() + fraction.clamp(0.0, 1.0);
     }
   }

@@ -1,7 +1,7 @@
 /// Feature Flags do aplicativo
 class FeatureFlags {
   /// Modo Debug - Habilita logs detalhados e persistência de dados de acesso
-  static const bool debugMode = true;
+  static const bool debugMode = false;
 
   /// Habilita logs de performance
   static const bool enablePerformanceLogs = debugMode;
