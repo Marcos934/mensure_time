@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/settings/color_settings_page.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../onboarding/data/user_providers.dart';
+import '../../data/grid_providers.dart';
 import '../widgets/liquid_grid_widget.dart';
 import '../widgets/zoom_controls_widget.dart';
 
@@ -53,10 +54,16 @@ class GridPage extends ConsumerWidget {
             );
           }
 
+          // Observar o percentual de vida em tempo real
+          final realTimePercentage = ref.watch(realTimeLifePercentageProvider);
+
+          // Observar o zoom level para ajustar casas decimais
+          final zoomLevel = ref.watch(zoomLevelProvider);
+
           return Column(
             children: [
               // Header com informações do usuário
-              _buildUserHeader(context, l10n, user),
+              _buildUserHeader(context, l10n, user, realTimePercentage, zoomLevel),
 
               const SizedBox(height: 16),
 
@@ -86,6 +93,8 @@ class GridPage extends ConsumerWidget {
     BuildContext context,
     AppLocalizations l10n,
     user,
+    double realTimePercentage,
+    zoomLevel,
   ) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -119,7 +128,9 @@ class GridPage extends ConsumerWidget {
                 context,
                 l10n.gridLifeLived,
                 l10n.percentageValue(
-                    (user.lifePercentage * 100).toStringAsFixed(1)),
+                    (realTimePercentage * 100).toStringAsFixed(
+                      zoomLevel.timeUnit.lifePercentageDecimalPlaces,
+                    )),
                 isHighlight: true,
               ),
             ],

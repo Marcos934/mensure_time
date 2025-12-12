@@ -109,6 +109,7 @@ class LiquidGridWidget extends ConsumerWidget {
           final fillPercentage = gridData.getCellFillPercentage(index);
 
           return LiquidCellWidget(
+            key: ValueKey('${gridData.zoomLevel.level}_$index'),
             fillPercentage: fillPercentage,
             cellState: cellState,
             cellSize: cellSize,

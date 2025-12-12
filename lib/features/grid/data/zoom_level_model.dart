@@ -9,6 +9,44 @@ enum TimeUnit {
   months,
   years;
 
+  /// Retorna o número de casas decimais ideal para o percentual de vida
+  /// baseado na granularidade deste nível de zoom
+  int get lifePercentageDecimalPlaces {
+    switch (this) {
+      case TimeUnit.seconds:
+        return 10; // Mudança visível a cada segundo
+      case TimeUnit.minutes:
+        return 9; // Mudança visível a cada minuto
+      case TimeUnit.hours:
+        return 7; // Mudança visível a cada hora
+      case TimeUnit.days:
+        return 5; // Mudança visível a cada dia
+      case TimeUnit.months:
+        return 3; // Mudança visível a cada mês
+      case TimeUnit.years:
+        return 2; // Mudança visível a cada ano
+    }
+  }
+
+  /// Retorna a duração ideal do timer para este nível de zoom
+  /// Otimização: reduz frequência de atualização para economizar bateria/CPU
+  Duration get timerUpdateInterval {
+    switch (this) {
+      case TimeUnit.seconds:
+        return const Duration(milliseconds: 50); // 20 FPS - animação suave
+      case TimeUnit.minutes:
+        return const Duration(milliseconds: 500); // 2 FPS - atualiza 2x/s
+      case TimeUnit.hours:
+        return const Duration(seconds: 10); // Atualiza a cada 10s
+      case TimeUnit.days:
+        return const Duration(minutes: 1); // Atualiza a cada minuto
+      case TimeUnit.months:
+        return const Duration(minutes: 5); // Atualiza a cada 5 minutos
+      case TimeUnit.years:
+        return const Duration(hours: 1); // Atualiza a cada hora
+    }
+  }
+
   /// Retorna o número de células para este nível
   int getCellCount(DateTime birthDate) {
     final now = DateTime.now();

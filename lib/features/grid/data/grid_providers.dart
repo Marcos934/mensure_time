@@ -8,18 +8,95 @@ final currentZoomLevelProvider = StateProvider<int>((ref) {
   return ZoomLevel.defaultLevel.level; // Nível 2 (Horas) como padrão
 });
 
-/// Provider do tempo atual (atualiza a cada 50ms para animação suave)
-final currentTimeProvider = StreamProvider<DateTime>((ref) {
-  return Stream.periodic(
-    const Duration(milliseconds: 50), // 20 FPS - sincronizado com animação
-    (_) => DateTime.now(),
+/// Notifier para controlar o timer adaptativo sem piscar
+class CurrentTimeNotifier extends StateNotifier<DateTime> {
+  Timer? _timer;
+  Duration _currentInterval = const Duration(milliseconds: 50);
+
+  CurrentTimeNotifier() : super(DateTime.now()) {
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(_currentInterval, (_) {
+      state = DateTime.now();
+    });
+  }
+
+  /// Atualiza o intervalo do timer sem perder o estado
+  void updateInterval(Duration newInterval) {
+    if (newInterval != _currentInterval) {
+      _currentInterval = newInterval;
+      _startTimer();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+}
+
+/// Provider do tempo atual com timer adaptativo
+final currentTimeNotifierProvider = StateNotifierProvider<CurrentTimeNotifier, DateTime>((ref) {
+  final notifier = CurrentTimeNotifier();
+
+  // Observar mudanças no zoom level e atualizar o intervalo
+  ref.listen<ZoomLevel>(
+    zoomLevelProvider,
+    (previous, next) {
+      notifier.updateInterval(next.timeUnit.timerUpdateInterval);
+    },
   );
+
+  return notifier;
+});
+
+/// Provider compatível com o código existente (wrapper)
+final currentTimeProvider = Provider<AsyncValue<DateTime>>((ref) {
+  final currentTime = ref.watch(currentTimeNotifierProvider);
+  return AsyncValue.data(currentTime);
 });
 
 /// Provider para obter o ZoomLevel atual
 final zoomLevelProvider = Provider<ZoomLevel>((ref) {
   final level = ref.watch(currentZoomLevelProvider);
   return ZoomLevel.getLevel(level);
+});
+
+/// Provider para calcular o percentual de vida vivida em tempo real
+final realTimeLifePercentageProvider = Provider<double>((ref) {
+  final timeAsync = ref.watch(currentTimeProvider);
+  final userAsync = ref.watch(userNotifierProvider);
+
+  return timeAsync.when(
+    data: (currentTime) {
+      return userAsync.when(
+        data: (user) {
+          if (user == null) return 0.0;
+
+          // Calcular total de segundos de vida esperada
+          final totalLifeSeconds = user.lifeExpectancy * 365.25 * 24 * 60 * 60;
+
+          // Calcular segundos vividos até agora
+          final livedSeconds = currentTime.difference(user.birthDate).inSeconds.toDouble();
+
+          // Adicionar fração de milissegundos para precisão extra
+          final millisecondFraction = currentTime.millisecond / 1000.0;
+          final preciseLifedSeconds = livedSeconds + millisecondFraction;
+
+          // Retornar percentual (0.0 a 1.0)
+          return (preciseLifedSeconds / totalLifeSeconds).clamp(0.0, 1.0);
+        },
+        loading: () => 0.0,
+        error: (_, __) => 0.0,
+      );
+    },
+    loading: () => 0.0,
+    error: (_, __) => 0.0,
+  );
 });
 
 /// Provider para calcular dados do grid
