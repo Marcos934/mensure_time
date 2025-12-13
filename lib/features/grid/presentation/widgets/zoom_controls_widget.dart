@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/grid_providers.dart';
 import '../../data/zoom_level_model.dart';
@@ -96,26 +97,27 @@ class ZoomControlsWidget extends ConsumerWidget {
 
   Widget _buildLevelIndicator(BuildContext context, int level) {
     final zoomLevel = ZoomLevel.getLevel(level);
+    final l10n = AppLocalizations.of(context);
     String unitName;
 
     switch (zoomLevel.timeUnit) {
       case TimeUnit.seconds:
-        unitName = 'Segundos';
+        unitName = l10n.timeSeconds;
         break;
       case TimeUnit.minutes:
-        unitName = 'Minutos';
+        unitName = l10n.timeMinutes;
         break;
       case TimeUnit.hours:
-        unitName = 'Horas';
+        unitName = l10n.timeHours;
         break;
       case TimeUnit.days:
-        unitName = 'Dias';
+        unitName = l10n.timeDays;
         break;
       case TimeUnit.months:
-        unitName = 'Meses';
+        unitName = l10n.timeMonths;
         break;
       case TimeUnit.years:
-        unitName = 'Anos';
+        unitName = l10n.timeYears;
         break;
     }
 
