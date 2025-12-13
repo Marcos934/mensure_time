@@ -232,25 +232,27 @@ Para uma experiência mais surpreendente e moderna, o header de informações do
 
 ---
 
-#### 3. Animação de Transição de Zoom ✅ IMPLEMENTADO
-**Status:** ✅ Implementado (12/12/2025)
+#### 3. Animação de Transição de Zoom ✅ AJUSTADO
+**Status:** ✅ Implementado e Ajustado (12/12/2025)
 
-**O que foi feito:**
-- ✅ Implementado `AnimatedSwitcher` ao redor do `LiquidGridWidget`
-- ✅ Animação combinada de fade + scale ao trocar de nível de zoom
-- ✅ Duração de 500ms com curvas `easeInOut` e `easeOutCubic`
-- ✅ Scale começa em 0.92 e vai até 1.0 para efeito suave
-- ✅ Key baseada no `zoomLevel.level` para triggerar animação
-- ✅ Label de contexto já exibido pelo `LiquidGridWidget` (contextLabel)
+**Histórico:**
+- Inicialmente implementado com AnimatedSwitcher (fade + scale, 500ms)
+- Identificado problema: transição causava sensação de "recarregar" o grid
+- Ajustado: Removido AnimatedSwitcher para transição instantânea
+
+**Implementação atual:**
+- Transição instantânea ao mudar de zoom level
+- Grid renderiza imediatamente sem delay
+- Mantém ValueKey para rebuild otimizado do widget
+- Melhor performance e fluidez
 
 **Arquivos modificados:**
-- `lib/features/grid/presentation/pages/grid_page.dart:76-100`
+- `lib/features/grid/presentation/pages/grid_page.dart:81-86`
 
-**Efeito visual:**
-- Ao mudar de zoom (botões ou pinch), o grid faz fade out + scale down
-- Novo grid aparece com fade in + scale up de 0.92 para 1.0
-- Transição suave e profissional de 500ms
-- Label de contexto ("O Dia Atual", "A Hora Atual", etc.) já é exibido durante a transição
+**Resultado:**
+- Navegação fluida e responsiva entre níveis de zoom
+- Sem sensação de "recarregar"
+- Melhor UX para mudanças rápidas de zoom
 
 ---
 
