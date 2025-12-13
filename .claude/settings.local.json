@@ -3,7 +3,9 @@
     "allow": [
       "Bash(flutter --version:*)",
       "Bash(dir:*)",
-      "Bash(/c/src/flutter/flutter_windows_3.38.4-stable/flutter/bin/flutter create . --platforms=web,android,ios)"
+      "Bash(/c/src/flutter/flutter_windows_3.38.4-stable/flutter/bin/flutter create . --platforms=web,android,ios)",
+      "Bash(wc:*)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []

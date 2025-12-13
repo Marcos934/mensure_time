@@ -1,4 +1,3 @@
-
 # Product Requirements Document (PRD) - Mensure o Tempo
 
 | Metadado | Detalhe |
@@ -140,6 +139,221 @@ Para atingir o efeito visual desejado no `CustomPainter`:
       - Polimento visual e testes de performance.
 
 <!-- end list -->
+---
 
+## 7. Status de Implementação (v1.0.0)
+
+### 7.1 Funcionalidades Implementadas ✅
+
+#### FR-01: Onboarding e Calibragem ✅ COMPLETO
+- ✅ Coleta de nome, data de nascimento, sexo e naturalidade
+- ✅ Validação de formulário robusta
+- ✅ Persistência local (SharedPreferences)
+- ✅ Cálculo de expectativa de vida baseado em sexo
+- ✅ Onboarding não reaparece após primeira execução
+
+#### FR-02: Navegação por Zoom ✅ COMPLETO
+- ✅ 6 níveis de zoom implementados (Segundos → Anos)
+- ✅ Controles de zoom com feedback tátil (HapticFeedback)
+- ✅ Timer adaptativo (frequência ajustada por nível)
+- ✅ Gestos de pinça (pinch-to-zoom) implementado com debounce de 300ms
+- ✅ Botões +/- mantidos como alternativa acessível
+
+#### FR-03: Física do Líquido ✅ COMPLETO
+- ✅ CustomPainter com renderização otimizada
+- ✅ Animação de onda senoidal contínua
+- ✅ Preenchimento da esquerda para direita
+- ✅ 3 estados (Passado, Presente, Futuro)
+- ✅ Transição suave de cores
+
+#### NFR-01, NFR-02, NFR-03 ✅ COMPLETO
+- ✅ CustomPainter implementado
+- ✅ Cálculo dinâmico de tamanho de células
+- ✅ Internacionalização PT-BR e EN completa
+
+### 7.2 Melhoria de UI: Header de Usuário Modernizado ✅ IMPLEMENTADO
+
+Para uma experiência mais surpreendente e moderna, o header de informações do usuário na tela principal foi redesenhado.
+
+**O que mudou:**
+
+*   **Componente Principal:** O header agora é um `Card` com elevação, destacando-o visualmente do fundo.
+*   **Layout Aprimorado:** As informações estão organizadas em um `ListTile`, com o nome do usuário, a data/hora atual e um avatar personalizável.
+*   **Cards de Estatísticas Redesenhados:** Os cards de "Idade" e "% de Vida Vivida" foram simplificados para focar nos dados.
+*   **Animação Sutil (Removida):** O valor de "% de Vida Vivida" possuía uma animação de `Fade` (esmaecimento). Baseado no feedback do usuário de que o efeito de "piscar" era indesejado, a animação foi removida para uma exibição mais estável e direta.
+
+**Resultado:** A nova interface é mais organizada, visualmente atraente e passa uma sensação mais premium e dinâmica, alinhada com a proposta de visualização de dados em tempo real do aplicativo.
+
+---
+
+## 8. Melhorias de UI Planejadas (Próximas Fases)
+
+### 8.1 Prioridade Alta - Alinhamento com PRD
+
+#### 1. Implementar Gestos de Pinch-to-Zoom ✅ IMPLEMENTADO
+**Status:** ✅ Implementado (12/12/2025)
+
+**O que foi feito:**
+- ✅ Implementado `GestureDetector` com `onScaleStart`, `onScaleUpdate` e `onScaleEnd`
+- ✅ Detecção de gestos de pinça com threshold de 0.15
+- ✅ Debounce de 300ms para evitar múltiplos zooms rápidos
+- ✅ Feedback tátil (`HapticFeedback.mediumImpact()`) ao completar gesto
+- ✅ Botões +/- mantidos como alternativa acessível
+- ✅ Widget convertido de `ConsumerWidget` para `ConsumerStatefulWidget`
+
+**Arquivos modificados:**
+- `lib/features/grid/presentation/widgets/liquid_grid_widget.dart:1-124`
+
+**Como funciona:**
+- **Zoom out (afastar):** Gesto de pinça para fora (scale > lastScale + 0.15) aumenta o zoom level
+- **Zoom in (aproximar):** Gesto de pinça para dentro (scale < lastScale - 0.15) diminui o zoom level
+- **Limites:** Respeita os níveis 0 (Segundos) a 5 (Anos)
+
+---
+
+#### 2. Internacionalizar Controles de Zoom
+**Status:** 🟡 Parcialmente Implementado
+
+**Problema:** Strings hardcoded em português em `zoom_controls_widget.dart:102-119`
+
+**Solução:**
+- Adicionar ao AppLocalizations:
+  - `zoomLevelSeconds` → "Segundos" / "Seconds"
+  - `zoomLevelMinutes` → "Minutos" / "Minutes"
+  - `zoomLevelHours` → "Horas" / "Hours"
+  - `zoomLevelDays` → "Dias" / "Days"
+  - `zoomLevelMonths` → "Meses" / "Months"
+  - `zoomLevelYears` → "Anos" / "Years"
+
+**Arquivos afetados:**
+- `lib/core/l10n/app_localizations_pt.dart`
+- `lib/core/l10n/app_localizations_en.dart`
+- `lib/features/grid/presentation/widgets/zoom_controls_widget.dart`
+
+---
+
+#### 3. Animação de Transição de Zoom
+**Status:** 🔴 Não Implementado
+
+**Objetivo:** Adicionar feedback visual ao mudar de nível de zoom.
+
+**Implementação:**
+- Usar `AnimatedSwitcher` ao redor do grid
+- Animação de fade + scale ao trocar de nível
+- Duração: 400-600ms
+- Mostrar temporariamente label de contexto (ex: "O Dia Atual")
+
+**Exemplo de código:**
+```dart
+AnimatedSwitcher(
+  duration: const Duration(milliseconds: 400),
+  transitionBuilder: (child, animation) {
+    return FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.95, end: 1.0).animate(animation),
+        child: child,
+      ),
+    );
+  },
+  child: LiquidGridWidget(key: ValueKey(currentZoomLevel)),
+)
 ```
-```
+
+---
+
+### 8.2 Prioridade Média - Polimento e Usabilidade
+
+#### 4. Onboarding mais Envolvente
+**Status:** 🟡 Funcional, mas básico
+
+**Melhorias sugeridas:**
+- Adicionar ilustrações ou animações de líquido no header
+- Implementar wizard multi-step com indicador de progresso
+- Adicionar animação de transição entre onboarding e grid (fade + scale)
+- Preview do grid ao final do onboarding
+
+**Arquivos afetados:**
+- `lib/features/onboarding/presentation/pages/onboarding_page.dart`
+- `lib/features/onboarding/presentation/widgets/onboarding_form.dart`
+
+---
+
+#### 5. Tela de Configurações Funcional
+**Status:** 🔴 Botão existe mas não funcional (`grid_page.dart:44`)
+
+**Itens sugeridos para a tela:**
+- ⚙️ Personalização de cores (mover de debug mode para configurações)
+- 📅 Escolher formato de data (DD/MM/AAAA vs MM/DD/YYYY)
+- ⏱️ Velocidade das animações (lento/normal/rápido)
+- 📳 Ativar/desativar feedback tátil
+- 👤 Editar informações do perfil
+- 🌐 Alterar idioma
+- ℹ️ Sobre o app (versão, créditos, licenças)
+
+**Arquivos a criar:**
+- `lib/features/settings/presentation/pages/settings_page.dart`
+- `lib/features/settings/data/settings_model.dart`
+- `lib/features/settings/data/settings_repository.dart`
+
+---
+
+#### 6. Melhorias no Header
+**Status:** ✅ Modernizado, mas pode evoluir
+
+**Sugestões adicionais:**
+- Avatar personalizável (permitir foto do usuário)
+- Animação de contagem para o percentual de vida (número incrementando)
+- Tornar cards de estatísticas clicáveis (mostrar detalhes expandidos)
+- Adicionar indicador visual de "batimento" na célula presente
+
+---
+
+### 8.3 Prioridade Baixa - Refinamentos
+
+#### 7. Feedback Visual nas Células
+**Sugestões:**
+- Tooltip ao long-press em célula (mostrar data/hora específica)
+- Highlight da célula atual com brilho ou borda animada
+- Efeito de "respiro" na célula presente (pulsação suave com opacity)
+
+---
+
+#### 8. Microinterações
+**Sugestões:**
+- Animação de splash screen com líquido
+- Ripple effect nos botões (já presente no Material 3)
+- Shake animation em erros de validação do formulário
+- Celebração sutil ao completar uma unidade de tempo significativa
+
+---
+
+#### 9. Melhorias de Acessibilidade
+**Sugestões:**
+- Adicionar labels semânticas (`Semantics` widget)
+- Suporte completo a TalkBack (Android) / VoiceOver (iOS)
+- Modo de alto contraste
+- Opção de desativar animações (motion sensitivity)
+- Tamanhos de fonte ajustáveis
+
+---
+
+## 9. Roadmap de Melhorias
+
+### Fase 5: Polimento de UX (Pós-v1.0.0)
+- [x] Implementar pinch-to-zoom (✅ 12/12/2025)
+- [ ] Internacionalizar controles de zoom
+- [ ] Adicionar animações de transição de zoom
+- [ ] Criar tela de configurações funcional
+
+### Fase 6: Experiência Avançada (Futuro)
+- [ ] Onboarding wizard multi-step
+- [ ] Melhorias no header (avatar customizável)
+- [ ] Feedback visual avançado nas células
+- [ ] Microinterações e animações adicionais
+
+### Fase 7: Acessibilidade e Inclusão (Futuro)
+- [ ] Suporte completo a screen readers
+- [ ] Modo de alto contraste
+- [ ] Opções de motion sensitivity
+- [ ] Tamanhos de fonte ajustáveis
