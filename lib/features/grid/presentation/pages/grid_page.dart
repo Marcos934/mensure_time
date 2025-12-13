@@ -167,35 +167,199 @@ class GridPage extends ConsumerWidget {
     required Color color,
     bool isHighlight = false,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
+    return _BreathingStatCard(
+      icon: icon,
+      label: label,
+      value: value,
+      color: color,
+      isHighlight: isHighlight,
+      onTap: () {
+        _showCardDetails(context, icon, label, value, color);
+      },
+    );
+  }
+
+  void _showCardDetails(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value,
+    Color color,
+  ) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppTheme.gridEmptyColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Icon(icon, color: color, size: 32),
+            const SizedBox(width: 12),
+            Text(
+              label,
+              style: TextStyle(color: AppTheme.textPrimaryColor),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: AppTheme.textSecondaryColor,
-              fontWeight: FontWeight.w600,
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
-            textAlign: TextAlign.center,
+            const SizedBox(height: 16),
+            Text(
+              label == 'Idade'
+                  ? 'Sua idade calculada com precisão baseada na data de nascimento'
+                  : 'Porcentagem de vida vivida baseada na expectativa de vida',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppTheme.textSecondaryColor,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Fechar'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Widget de card com efeito de pulsação
+class _BreathingStatCard extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+  final bool isHighlight;
+  final VoidCallback onTap;
+
+  const _BreathingStatCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.isHighlight,
+    required this.onTap,
+  });
+
+  @override
+  State<_BreathingStatCard> createState() => _BreathingStatCardState();
+}
+
+class _BreathingStatCardState extends State<_BreathingStatCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _breathingController;
+  late Animation<double> _breathingAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Apenas animar se for highlight (card de percentual)
+    if (widget.isHighlight) {
+      _breathingController = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 1500),
+      );
+
+      _breathingAnimation = Tween<double>(
+        begin: 1.0,
+        end: 1.05,
+      ).animate(CurvedAnimation(
+        parent: _breathingController,
+        curve: Curves.easeInOut,
+      ));
+
+      _breathingController.repeat(reverse: true);
+    } else {
+      _breathingController = AnimationController(vsync: this);
+      _breathingAnimation = Tween<double>(begin: 1.0, end: 1.0).animate(_breathingController);
+    }
+  }
+
+  @override
+  void dispose() {
+    _breathingController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: AnimatedBuilder(
+        animation: _breathingAnimation,
+        builder: (context, child) {
+          return Transform.scale(
+            scale: _breathingAnimation.value,
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: widget.color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: widget.isHighlight
+                    ? Border.all(
+                        color: widget.color.withValues(alpha: 0.3),
+                        width: 2,
+                      )
+                    : null,
+              ),
+              child: Column(
+                children: [
+                  Icon(widget.icon, color: widget.color, size: 28),
+                  const SizedBox(height: 8),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(
+                      begin: 0.0,
+                      end: double.tryParse(widget.value.replaceAll('%', '').replaceAll(',', '.')) ?? 0.0,
+                    ),
+                    duration: const Duration(milliseconds: 800),
+                    curve: Curves.easeOut,
+                    builder: (context, value, child) {
+                      // Se for percentual, formatar com %
+                      final displayValue = widget.value.contains('%')
+                          ? '${value.toStringAsFixed(widget.value.split('.').length > 1 ? widget.value.split('.')[1].replaceAll('%', '').length : 0)}%'
+                          : widget.value;
+
+                      return Text(
+                        displayValue,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: widget.color,
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    widget.label,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.textSecondaryColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
