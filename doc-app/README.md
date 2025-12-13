@@ -69,7 +69,10 @@ lib/
 
 ## 📖 Documentação
 
-Para mais detalhes sobre os requisitos e especificações, consulte o [PRD (Product Requirements Document)](prd.md).
+Esta pasta contém toda a documentação do projeto:
+
+- [PRD (Product Requirements Document)](prd.md) - Especificações completas do produto
+- [Planejamento de Funcionalidades v1.0.0](planejamento_funcionalidades_v1.0.0.md) - Roadmap detalhado de implementação
 
 ## 📝 Roadmap v1.0.0
 
@@ -81,3 +84,4 @@ Para mais detalhes sobre os requisitos e especificações, consulte o [PRD (Prod
 ## 📄 Licença
 
 Este projeto é para uso pessoal e educacional.
+
