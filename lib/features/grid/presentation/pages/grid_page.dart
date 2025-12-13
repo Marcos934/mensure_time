@@ -79,10 +79,8 @@ class GridPage extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // Grid líquido
-              Expanded(
-                child: LiquidGridWidget(
-                  key: ValueKey<int>(zoomLevel.level),
-                ),
+              const Expanded(
+                child: LiquidGridWidget(),
               ),
             ],
           );
