@@ -34,6 +34,9 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
   late AnimationController _colorController;
   late Animation<Color?> _colorAnimation;
 
+  late AnimationController _breathingController;
+  late Animation<double> _breathingAnimation;
+
   double _currentFillPercentage = 0.0;
   Color? _currentColor;
   CellState _previousState = CellState.future;
@@ -137,12 +140,27 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
         });
       });
 
+    // Controller para efeito de pulsação (breathing) na célula presente
+    _breathingController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000), // 2 segundos para um ciclo
+    );
+
+    _breathingAnimation = Tween<double>(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _breathingController,
+      curve: Curves.easeInOut,
+    ));
+
     // Iniciar animação de preenchimento
     _fillController.forward();
 
-    // Apenas animar onda se for presente
+    // Apenas animar onda e breathing se for presente
     if (widget.cellState == CellState.present) {
       _waveController.repeat();
+      _breathingController.repeat(reverse: true);
     }
   }
 
@@ -180,12 +198,22 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
       _previousState = widget.cellState;
     }
 
-    // Controlar animação de onda baseado no estado
-    if (widget.cellState == CellState.present && !_waveController.isAnimating) {
-      _waveController.repeat();
-    } else if (widget.cellState != CellState.present &&
-        _waveController.isAnimating) {
-      _waveController.stop();
+    // Controlar animação de onda e breathing baseado no estado
+    if (widget.cellState == CellState.present) {
+      if (!_waveController.isAnimating) {
+        _waveController.repeat();
+      }
+      if (!_breathingController.isAnimating) {
+        _breathingController.repeat(reverse: true);
+      }
+    } else {
+      if (_waveController.isAnimating) {
+        _waveController.stop();
+      }
+      if (_breathingController.isAnimating) {
+        _breathingController.stop();
+        _breathingController.value = 1.0; // Reset para valor normal
+      }
     }
 
     // Animar mudanças no fillPercentage
@@ -225,6 +253,7 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
     _waveController.dispose();
     _fillController.dispose();
     _colorController.dispose();
+    _breathingController.dispose();
     super.dispose();
   }
 
@@ -252,16 +281,38 @@ class _LiquidCellWidgetState extends ConsumerState<LiquidCellWidget>
       width: widget.cellSize,
       height: widget.cellSize,
       child: AnimatedBuilder(
-        animation: Listenable.merge([_waveAnimation, _fillAnimation, _colorAnimation]),
+        animation: Listenable.merge([
+          _waveAnimation,
+          _fillAnimation,
+          _colorAnimation,
+          _breathingAnimation,
+        ]),
         builder: (context, child) {
-          return CustomPaint(
-            painter: LiquidCellPainter(
-              fillPercentage: _currentFillPercentage,
-              wavePhase: _waveAnimation.value,
-              isPast: widget.cellState == CellState.past,
-              isPresent: widget.cellState == CellState.present,
-              isFuture: widget.cellState == CellState.future,
-              liquidColor: effectiveColor,
+          return Opacity(
+            opacity: widget.cellState == CellState.present
+                ? _breathingAnimation.value
+                : 1.0,
+            child: Container(
+              decoration: widget.cellState == CellState.present
+                  ? BoxDecoration(
+                      border: Border.all(
+                        color: effectiveColor,
+                        width: 2,
+                      ),
+                      borderRadius: BorderRadius.circular(4),
+                    )
+                  : null,
+              child: CustomPaint(
+                painter: LiquidCellPainter(
+                  fillPercentage: _currentFillPercentage,
+                  wavePhase: _waveAnimation.value,
+                  isPast: widget.cellState == CellState.past,
+                  isPresent: widget.cellState == CellState.present,
+                  isFuture: widget.cellState == CellState.future,
+                  liquidColor: effectiveColor,
+                  breathingValue: _breathingAnimation.value,
+                ),
+              ),
             ),
           );
         },

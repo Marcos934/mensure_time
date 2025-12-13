@@ -10,6 +10,7 @@ class LiquidCellPainter extends CustomPainter {
   final bool isPresent;
   final bool isFuture;
   final Color liquidColor; // Cor atual (já com animação aplicada)
+  final double breathingValue; // Valor do breathing effect (0.8 a 1.0)
 
   LiquidCellPainter({
     required this.fillPercentage,
@@ -18,6 +19,7 @@ class LiquidCellPainter extends CustomPainter {
     required this.isPresent,
     required this.isFuture,
     required this.liquidColor,
+    required this.breathingValue,
   });
 
   @override
@@ -119,6 +121,7 @@ class LiquidCellPainter extends CustomPainter {
         oldDelegate.isPast != isPast ||
         oldDelegate.isPresent != isPresent ||
         oldDelegate.isFuture != isFuture ||
-        oldDelegate.liquidColor != liquidColor;
+        oldDelegate.liquidColor != liquidColor ||
+        oldDelegate.breathingValue != breathingValue;
   }
 }
