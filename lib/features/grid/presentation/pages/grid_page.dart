@@ -73,9 +73,30 @@ class GridPage extends ConsumerWidget {
 
               const SizedBox(height: 16),
 
-              // Grid líquido
-              const Expanded(
-                child: LiquidGridWidget(),
+              // Grid líquido com animação de transição
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 500),
+                  switchInCurve: Curves.easeInOut,
+                  switchOutCurve: Curves.easeInOut,
+                  transitionBuilder: (Widget child, Animation<double> animation) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutCubic,
+                          ),
+                        ),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: LiquidGridWidget(
+                    key: ValueKey<int>(zoomLevel.level),
+                  ),
+                ),
               ),
             ],
           );
