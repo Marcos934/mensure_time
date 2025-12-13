@@ -8,9 +8,10 @@ import 'core/constants/feature_flags.dart';
 import 'core/l10n/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/session_manager.dart';
-import 'features/onboarding/presentation/pages/onboarding_page.dart';
-import 'features/onboarding/data/user_providers.dart';
+import 'core/widgets/splash_screen.dart';
 import 'features/grid/presentation/pages/grid_page.dart';
+import 'features/onboarding/data/user_providers.dart';
+import 'features/onboarding/presentation/pages/onboarding_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -68,7 +69,13 @@ class MensureOTempoApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
 
-      home: const AppStartup(),
+      // Tela inicial: Splash Screen
+      home: const SplashScreen(),
+
+      // Rotas nomeadas
+      routes: {
+        '/startup': (context) => const AppStartup(),
+      },
     );
   }
 }
