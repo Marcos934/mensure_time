@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+
 import '../constants/feature_flags.dart';
 
 /// Helper para gerenciar o banco de dados Hive
@@ -26,7 +28,7 @@ class DatabaseHelper {
     _initialized = true;
 
     if (FeatureFlags.debugMode) {
-      print('[DEBUG] Hive initialized successfully');
+      debugPrint('[DEBUG] Hive initialized successfully');
     }
   }
 
@@ -53,7 +55,7 @@ class DatabaseHelper {
     await box.add(data);
 
     if (FeatureFlags.debugMode) {
-      print('[DEBUG] Access logged: $data');
+      debugPrint('[DEBUG] Access logged: $data');
     }
   }
 
@@ -70,7 +72,7 @@ class DatabaseHelper {
     });
 
     if (FeatureFlags.debugMode) {
-      print('[DEBUG] Session started: $sessionId');
+      debugPrint('[DEBUG] Session started: $sessionId');
     }
   }
 
@@ -95,7 +97,7 @@ class DatabaseHelper {
       });
 
       if (FeatureFlags.debugMode) {
-        print('[DEBUG] Session ended: $sessionId (${duration}s)');
+        debugPrint('[DEBUG] Session ended: $sessionId (${duration}s)');
       }
     }
   }
@@ -158,7 +160,7 @@ class DatabaseHelper {
     }
 
     if (FeatureFlags.debugMode) {
-      print('[DEBUG] Cleaned ${keysToDelete.length} old logs');
+      debugPrint('[DEBUG] Cleaned ${keysToDelete.length} old logs');
     }
   }
 
@@ -169,7 +171,7 @@ class DatabaseHelper {
     await box.put(key, value);
 
     if (FeatureFlags.debugMode) {
-      print('[DEBUG] Config saved: $key = $value');
+      debugPrint('[DEBUG] Config saved: $key = $value');
     }
   }
 

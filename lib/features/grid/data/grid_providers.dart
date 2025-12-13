@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'zoom_level_model.dart';
+
 import '../../onboarding/data/user_providers.dart';
+import 'zoom_level_model.dart';
 
 /// Provider do nível de zoom atual
 final currentZoomLevelProvider = StateProvider<int>((ref) {

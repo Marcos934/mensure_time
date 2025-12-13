@@ -37,8 +37,8 @@ void main() async {
   }
 
   if (FeatureFlags.debugMode) {
-    print('[DEBUG] App iniciado em modo debug');
-    print('[DEBUG] Session ID: ${SessionManager.instance.currentSessionId}');
+    debugPrint('[DEBUG] App iniciado em modo debug');
+    debugPrint('[DEBUG] Session ID: ${SessionManager.instance.currentSessionId}');
   }
 
   runApp(

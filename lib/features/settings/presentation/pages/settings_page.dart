@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/settings/color_settings_page.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../data/settings_provider.dart';
 
 /// Página de configurações do aplicativo

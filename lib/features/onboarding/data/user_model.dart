@@ -35,9 +35,6 @@ class UserModel {
     final years = components['years'];
     final months = components['months'];
     final days = components['days'];
-    final hours = components['hours'];
-    final minutes = components['minutes'];
-    final seconds = components['seconds'];
 
     switch (timeUnit) {
       case TimeUnit.years:

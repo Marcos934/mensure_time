@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
-import '../database/database_helper.dart';
+
 import '../constants/feature_flags.dart';
+import '../database/database_helper.dart';
 
 /// Gerenciador de sessões do app
 class SessionManager {
@@ -22,7 +24,7 @@ class SessionManager {
     await DatabaseHelper.instance.startSession(sessionId);
 
     if (FeatureFlags.debugMode) {
-      print('[DEBUG] New session started: $sessionId');
+      debugPrint('[DEBUG] New session started: $sessionId');
     }
   }
 
@@ -32,7 +34,7 @@ class SessionManager {
       await DatabaseHelper.instance.endSession(_currentSessionId!);
 
       if (FeatureFlags.debugMode) {
-        print('[DEBUG] Session ended: $_currentSessionId');
+        debugPrint('[DEBUG] Session ended: $_currentSessionId');
       }
 
       _currentSessionId = null;
