@@ -117,6 +117,77 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get timeYears => 'Years';
 
+  // Settings Page
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsDateFormat => 'Date Format';
+
+  @override
+  String get settingsDateFormatDDMMYYYY => 'DD/MM/YYYY';
+
+  @override
+  String get settingsDateFormatMMDDYYYY => 'MM/DD/YYYY';
+
+  @override
+  String get settingsAnimationSpeed => 'Animation Speed';
+
+  @override
+  String get settingsAnimationSpeedSlow => 'Slow';
+
+  @override
+  String get settingsAnimationSpeedNormal => 'Normal';
+
+  @override
+  String get settingsAnimationSpeedFast => 'Fast';
+
+  @override
+  String get settingsHapticFeedback => 'Haptic Feedback';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguagePortuguese => 'Portuguese';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsEditProfile => 'Edit Profile';
+
+  @override
+  String get settingsResetSettings => 'Reset to Defaults';
+
+  @override
+  String get settingsResetConfirmTitle => 'Reset Settings?';
+
+  @override
+  String get settingsResetConfirmMessage =>
+      'All settings will be reset to default values.';
+
+  @override
+  String get settingsResetConfirmCancel => 'Cancel';
+
+  @override
+  String get settingsResetConfirmReset => 'Reset';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsLicenses => 'Licenses';
+
   // Format helpers
   @override
   String ageYears(int age) => '$age years old';

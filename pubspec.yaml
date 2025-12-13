@@ -25,6 +25,7 @@ dependencies:
   # Utilitários
   intl: ^0.20.2
   uuid: ^4.2.1
+  package_info_plus: ^8.1.2
 
   # UI
   cupertino_icons: ^1.0.6

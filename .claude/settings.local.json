@@ -5,7 +5,14 @@
       "Bash(dir:*)",
       "Bash(/c/src/flutter/flutter_windows_3.38.4-stable/flutter/bin/flutter create . --platforms=web,android,ios)",
       "Bash(wc:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(cat:*)",
+      "Bash(flutter doctor:*)",
+      "Bash(flutter analyze:*)",
+      "Bash(flutter pub get:*)",
+      "Bash(flutter build web:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []

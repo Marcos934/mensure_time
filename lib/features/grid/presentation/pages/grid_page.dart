@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/settings/color_settings_page.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../onboarding/data/user_providers.dart';
+import '../../../settings/presentation/pages/settings_page.dart';
 import '../../data/grid_providers.dart';
 import '../widgets/current_time_widget.dart';
 import '../widgets/liquid_grid_widget.dart';
@@ -41,7 +42,11 @@ class GridPage extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             onPressed: () {
-              // TODO: Implementar tela de configurações gerais
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const SettingsPage(),
+                ),
+              );
             },
             tooltip: l10n.gridSettings,
           ),

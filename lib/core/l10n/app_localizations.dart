@@ -57,6 +57,31 @@ abstract class AppLocalizations {
   String get timeMonths;
   String get timeYears;
 
+  // Settings Page
+  String get settingsTitle;
+  String get settingsGeneral;
+  String get settingsAppearance;
+  String get settingsAbout;
+  String get settingsDateFormat;
+  String get settingsDateFormatDDMMYYYY;
+  String get settingsDateFormatMMDDYYYY;
+  String get settingsAnimationSpeed;
+  String get settingsAnimationSpeedSlow;
+  String get settingsAnimationSpeedNormal;
+  String get settingsAnimationSpeedFast;
+  String get settingsHapticFeedback;
+  String get settingsLanguage;
+  String get settingsLanguagePortuguese;
+  String get settingsLanguageEnglish;
+  String get settingsEditProfile;
+  String get settingsResetSettings;
+  String get settingsResetConfirmTitle;
+  String get settingsResetConfirmMessage;
+  String get settingsResetConfirmCancel;
+  String get settingsResetConfirmReset;
+  String get settingsVersion;
+  String get settingsLicenses;
+
   // Format helpers
   String ageYears(int age);
   String lifeExpectancyYears(int years);

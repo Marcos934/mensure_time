@@ -118,6 +118,77 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get timeYears => 'Anos';
 
+  // Settings Page
+  @override
+  String get settingsTitle => 'Configurações';
+
+  @override
+  String get settingsGeneral => 'Geral';
+
+  @override
+  String get settingsAppearance => 'Aparência';
+
+  @override
+  String get settingsAbout => 'Sobre';
+
+  @override
+  String get settingsDateFormat => 'Formato de Data';
+
+  @override
+  String get settingsDateFormatDDMMYYYY => 'DD/MM/AAAA';
+
+  @override
+  String get settingsDateFormatMMDDYYYY => 'MM/DD/AAAA';
+
+  @override
+  String get settingsAnimationSpeed => 'Velocidade das Animações';
+
+  @override
+  String get settingsAnimationSpeedSlow => 'Lenta';
+
+  @override
+  String get settingsAnimationSpeedNormal => 'Normal';
+
+  @override
+  String get settingsAnimationSpeedFast => 'Rápida';
+
+  @override
+  String get settingsHapticFeedback => 'Feedback Tátil';
+
+  @override
+  String get settingsLanguage => 'Idioma';
+
+  @override
+  String get settingsLanguagePortuguese => 'Português';
+
+  @override
+  String get settingsLanguageEnglish => 'Inglês';
+
+  @override
+  String get settingsEditProfile => 'Editar Perfil';
+
+  @override
+  String get settingsResetSettings => 'Restaurar Padrões';
+
+  @override
+  String get settingsResetConfirmTitle => 'Restaurar Configurações?';
+
+  @override
+  String get settingsResetConfirmMessage =>
+      'Todas as configurações serão restauradas para os valores padrão.';
+
+  @override
+  String get settingsResetConfirmCancel => 'Cancelar';
+
+  @override
+  String get settingsResetConfirmReset => 'Restaurar';
+
+  @override
+  String get settingsVersion => 'Versão';
+
+  @override
+  String get settingsLicenses => 'Licenças';
+
   // Format helpers
   @override
   String ageYears(int age) => '$age anos';
